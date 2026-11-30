@@ -10,7 +10,7 @@ import { DRZAVE_B2B, EU_VIES } from "@/lib/b2b-drzave";
 function Registracija() {
   const [stanje, akcija, cakam] = useActionState(registracija, null);
   const { jezik } = useJezik();
-  const [drzava, setDrzava] = useState(jezik === "hr" ? "HR" : jezik === "de" ? "DE" : jezik === "en" ? "" : "SI");
+  const [drzava, setDrzava] = useState(jezik === "hr" ? "HR" : jezik === "sl" ? "SI" : ""); // DE/EN: Nemčija, Avstrija, Švica … država se izbere
   const tuj = drzava !== "SI";
   const [davcna, setDavcna] = useState("");
   const [podj, setPodj] = useState({ podjetje: "", naslov: "", posta: "", kraj: "" });
