@@ -239,7 +239,7 @@ async function Racun({ searchParams }) {
             ) : (
               <div className="b2bp-tab">
                 <div className="b2bp-vr b2bp-vr-gl rac">
-                  <span>Račun</span><span>Datum</span><span>Poslovalnica</span><span className="d">Postavk</span><span className="d">Brez DDV</span><span className="d">Z DDV</span><span>Plačilo</span><span></span>
+                  <span>Račun</span><span>Datum</span><span>Poslovalnica</span><span className="d">Postavk</span><span className="d">Brez DDV</span><span className="d">Skupaj z DDV</span><span>Plačilo</span><span></span>
                 </div>
                 {racuni.map((r) => (
                   <details key={`${r.leto}-${r.stevilka}`}>
@@ -321,7 +321,7 @@ async function Racun({ searchParams }) {
         ) : (
           <div className="b2bp-tab">
             <div className="b2bp-vr b2bp-vr-gl nar">
-              <span>Številka</span><span>Datum</span><span>Naročil</span><span>Poslovalnica</span><span>Dostava</span><span className="d">Brez DDV</span><span className="d">Z DDV</span><span>Status</span>
+              <span>Številka</span><span>Datum</span><span>Naročil</span><span>Poslovalnica</span><span>Dostava</span><span className="d">Brez DDV</span><span className="d">Skupaj z DDV</span><span>Status</span>
             </div>
             {narocila.map((n) => (
               <details key={n.id}>
