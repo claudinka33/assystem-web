@@ -1,5 +1,7 @@
 import Blagajna from "./Blagajna";
 import BlagajnaB2B from "./BlagajnaB2B";
+import BlagajnaTujina from "./BlagajnaTujina";
+import { jeTujaDavcna } from "@/lib/b2b-drzave";
 import { pridobiDostave, pridobiPlacila } from "@/lib/akcije/narocila";
 import { trenutniB2B, jeAktiven, prodajalneKupca, jeTestniB2B } from "@/lib/b2b";
 import { prevedenaStran, prevediMetadata } from "@/lib/i18n/streznik";
@@ -31,6 +33,22 @@ async function Stran() {
               </>
             )}
           </div>
+        </div>
+      </section>
+    );
+  if (jeTujaDavcna(k.davcna))
+    return (
+      <section className="trg">
+        <div className="w">
+          <BlagajnaTujina
+            kupec={{
+              podjetje: k.vasco_naziv || k.podjetje,
+              naslov: k.vasco_naslov ? `${k.vasco_naslov}, ${k.vasco_posta ?? ""}` : `${k.naslov ?? ""}, ${k.posta ?? ""} ${k.kraj ?? ""}`,
+              ime: k.ime,
+              email: k.email,
+              telefon: k.telefon,
+            }}
+          />
         </div>
       </section>
     );

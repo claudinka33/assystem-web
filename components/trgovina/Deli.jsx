@@ -47,12 +47,18 @@ function Koraki({ korak }) {
   );
 }
 
-function Zaupanje() {
+function Zaupanje({ tuj = false }) {
   return (
     <>
       <ul className="trg-zaupanje">
-        <li><Ikona ime="scit" velikost={17} /> Plačilo na račun z vašim dogovorjenim rokom plačila</li>
-        <li><Ikona ime="tovornjak" velikost={17} /> Odprema v 1–2 delovnih dneh s Pošto Slovenije</li>
+        {tuj ? (
+          <li><Ikona ime="tovornjak" velikost={17} /> Ponudbo s prevozom vam pripravi naša izvozna ekipa</li>
+        ) : (
+          <>
+            <li><Ikona ime="scit" velikost={17} /> Plačilo na račun z vašim dogovorjenim rokom plačila</li>
+            <li><Ikona ime="tovornjak" velikost={17} /> Odprema v 1–2 delovnih dneh s Pošto Slovenije</li>
+          </>
+        )}
         <li><Ikona ime="tovarna" velikost={17} /> Kupujete neposredno pri proizvajalcu, od 1993</li>
       </ul>
     </>

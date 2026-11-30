@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { slikeArtiklov } from "@/lib/akcije/narocila";
+import { slikeArtiklov, naziviArtiklov } from "@/lib/akcije/narocila";
 import { useKosarica, nastaviKolicino, odstrani } from "@/lib/kosarica";
 import { eur, zaokrozi, DDV } from "@/lib/cene";
 import { useB2BCene } from "@/lib/b2b-klient";
 import { Ikona, Koraki, Zaupanje, BrezplacnaDostava } from "@/components/trgovina/Deli";
-import { prevedeno } from "@/lib/i18n/odjemalec";
+import { prevedeno, useJezik } from "@/lib/i18n/odjemalec";
 
 function Kosarica() {
   const p = useKosarica();
@@ -19,6 +19,15 @@ function Kosarica() {
     if (!brezSlike) return;
     slikeArtiklov(brezSlike.split(",").map(Number)).then(setSlike).catch(() => {});
   }, [brezSlike]);
+  // naziv izdelka v jeziku strani
+  const { jezik } = useJezik();
+  const [imena, setImena] = useState({});
+  const vsiId = p.map((x) => x.id).join(",");
+  useEffect(() => {
+    if (!vsiId) return;
+    naziviArtiklov(vsiId.split(",").map(Number), jezik).then(setImena).catch(() => {});
+  }, [vsiId, jezik]);
+  const ime = (x) => imena[x.id] || x.naziv;
 
   if (!p.length)
     return (
@@ -61,7 +70,7 @@ function Kosarica() {
     <>
       <div className="trg-glava ksb-glava">
         <h1>
-          Košarica <small>{p.length} {p.length === 1 ? "artikel" : p.length === 2 ? "artikla" : p.length < 5 ? "artikli" : "artiklov"} · {kosov} {kosov === 1 ? "pakiranje" : kosov === 2 ? "pakiranji" : kosov < 5 ? "pakiranja" : "pakiranj"}</small>
+          Košarica <small>{p.length} {p.length === 1 ? <>artikel</> : p.length === 2 ? <>artikla</> : p.length < 5 ? <>artikli</> : <>artiklov</>} · {kosov} {kosov === 1 ? <>pakiranje</> : kosov === 2 ? <>pakiranji</> : kosov < 5 ? <>pakiranja</> : <>pakiranj</>}</small>
         </h1>
         <Koraki korak={1} />
       </div>
@@ -86,14 +95,14 @@ function Kosarica() {
                   {x.slika || slike[x.id] ? <img src={x.slika || slike[x.id]} alt="" loading="lazy" /> : <Ikona ime="skatla" velikost={22} />}
                 </div>
                 <div className="ksb-ime">
-                  {x.pot ? <Link href={x.pot}>{x.naziv}</Link> : <b>{x.naziv}</b>} {x.dimenzija && <b className="ksb-dim">{x.dimenzija}</b>}
+                  {x.pot ? <Link href={x.pot}>{ime(x)}</Link> : <b>{ime(x)}</b>} {x.dimenzija && <b className="ksb-dim">{x.dimenzija}</b>}
                   <p>
                     <em>{x.sifra}</em>
                     {lastnosti(x) && <> · {lastnosti(x)}</>}
                   </p>
                 </div>
                 <div className="ksb-pak" data-l="Pakiranje">
-                  <b>{x.kos > 1 ? `${x.kos.toLocaleString("sl-SI")} kos` : "1 kos"}</b>
+                  <b>{x.kos > 1 ? <>{x.kos.toLocaleString("sl-SI")} kos</> : <>1 kos</>}</b>
                   {x.kos > 1 && <span>{pakiranje(x) || "pakiranje"}</span>}
                 </div>
                 <div className="ksb-kol" data-l="Količina">
@@ -108,7 +117,7 @@ function Kosarica() {
                     />
                     <button type="button" onClick={() => nastaviKolicino(x.id, x.kolicina + 1)} aria-label="Več">+</button>
                   </div>
-                  <span>{x.kos > 1 ? `= ${(x.kolicina * x.kos).toLocaleString("sl-SI")} kos` : ""}</span>
+                  <span>{x.kos > 1 ? <>= {(x.kolicina * x.kos).toLocaleString("sl-SI")} kos</> : ""}</span>
                 </div>
                 {b2b && (
                   <div className="d" data-l="Redna cena / pak.">
@@ -127,7 +136,7 @@ function Kosarica() {
             ))}
             <div className="ksb-noga">
               <Link href="/program">← Nadaljuj z nakupom</Link>
-              <span>{b2b ? `Cene po ceniku za ${b2b.podjetje}, brez DDV` : "Vse cene vključujejo 22 % DDV"}</span>
+              <span>{b2b ? "Cene po vašem ceniku, brez DDV" : "Vse cene vključujejo 22 % DDV"}</span>
             </div>
           </div>
           {brezCene.length > 0 && (
@@ -139,16 +148,28 @@ function Kosarica() {
           <div className="trg-kar ksb-pov">
             <div className="trg-kar-g"><h2>Povzetek</h2></div>
             <div className="trg-kar-t">
-              <BrezplacnaDostava bruto={bruto} />
-              <div className="trg-v"><span>Blago brez DDV</span><b>{eur(neto)}</b></div>
-              <div className="trg-v"><span>DDV 22 %</span><b>{eur(zaokrozi(bruto - neto))}</b></div>
-              <div className="trg-v"><span>Dostava</span><b>izračun na blagajni</b></div>
-              <div className="trg-sk"><span>Skupaj</span><b>{eur(bruto)}</b></div>
-              <div className="trg-sk-ddv">z DDV, brez dostave</div>
-              <Link href="/blagajna" className="trg-gumb" aria-disabled={brezCene.length > 0} onClick={(e) => brezCene.length > 0 && e.preventDefault()}>
-                Na blagajno →
-              </Link>
-              <Zaupanje />
+              {b2b?.tuj ? (
+                <>
+                  <div className="trg-sk"><span>Skupaj brez DDV</span><b>{eur(neto)}</b></div>
+                  <div className="trg-sk-ddv">Prevoz in DDV po ponudbi izvozne ekipe</div>
+                  <Link href="/blagajna" className="trg-gumb" aria-disabled={brezCene.length > 0} onClick={(e) => brezCene.length > 0 && e.preventDefault()}>
+                    Naprej na povpraševanje →
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <BrezplacnaDostava bruto={bruto} />
+                  <div className="trg-v"><span>Blago brez DDV</span><b>{eur(neto)}</b></div>
+                  <div className="trg-v"><span>DDV 22 %</span><b>{eur(zaokrozi(bruto - neto))}</b></div>
+                  <div className="trg-v"><span>Dostava</span><b>izračun na blagajni</b></div>
+                  <div className="trg-sk"><span>Skupaj</span><b>{eur(bruto)}</b></div>
+                  <div className="trg-sk-ddv">z DDV, brez dostave</div>
+                  <Link href="/blagajna" className="trg-gumb" aria-disabled={brezCene.length > 0} onClick={(e) => brezCene.length > 0 && e.preventDefault()}>
+                    Na blagajno →
+                  </Link>
+                </>
+              )}
+              <Zaupanje tuj={Boolean(b2b?.tuj)} />
             </div>
           </div>
         </aside>

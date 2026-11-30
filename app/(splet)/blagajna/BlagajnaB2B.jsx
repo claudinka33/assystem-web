@@ -181,7 +181,7 @@ function BlagajnaB2B({ kupec, dostave, prodajalne }) {
                   <span className="ik"><Ikona ime="racun" /></span>
                   <span>
                     <b>Na račun</b>
-                    <small>Račun prejmete po e-pošti ali po pošti{kupec.rok ? `, rok plačila ${kupec.rok} dni` : ""}</small>
+                    <small>Račun prejmete po e-pošti ali po pošti{kupec.rok ? <>, rok plačila {kupec.rok} dni</> : null}</small>
                   </span>
                   <span />
                 </label>
@@ -205,7 +205,7 @@ function BlagajnaB2B({ kupec, dostave, prodajalne }) {
                       {x.naziv} {x.dimenzija}
                       <small className="bl-pak">
                         {x.sifra}
-                        {x.kos > 1 ? ` · ${x.kolicina} × pakiranje ${x.kos} kos = ${(x.kolicina * x.kos).toLocaleString("sl-SI")} kos` : ` · ${x.kolicina} kos`}
+                        {x.kos > 1 ? <> · {x.kolicina} × {x.kos} kos = {(x.kolicina * x.kos).toLocaleString("sl-SI")} kos</> : <> · {x.kolicina} kos</>}
                       </small>
                     </span>
                     <b>{cena(x) ? eur(zaokrozi(cena(x).neto * x.kolicina)) : "—"}</b>

@@ -38,6 +38,7 @@ async function Racun({ searchParams }) {
   } else poizvedba = poizvedba.eq("b2b_kupec_id", k.id);
 
   const imaRacune = aktiven && (await racuniVklopljeni(k.vasco_partner));
+  const podporaEmail = jeTujaDavcna(k.davcna) ? "export@as-system.si" : site.emailB2B;
   let rq = null;
   if (imaRacune) {
     rq = sb.from("b2b_racuni").select("leto, stevilka, prodajalna, datum, neto, znesek, odprto, postavke, glava").eq("vasco_partner", k.vasco_partner).order("datum", { ascending: false }).order("stevilka", { ascending: false }).limit(1000);
@@ -98,7 +99,8 @@ async function Racun({ searchParams }) {
 
         {potrjeno && <div className="b2bp-obv ok">E-naslov je potrjen.</div>}
         {geslo && <div className="b2bp-obv ok">Novo geslo je shranjeno.</div>}
-        {k.status === "preverjanje" && <div className="b2bp-obv">Vašo prijavo pregledujemo. Dostop do vaših cen odobrimo ročno, praviloma v 1 delovnem dnevu — obvestimo vas po e-pošti. Do takrat vidite redne cene.</div>}
+        {k.status === "preverjanje" && jeTujaDavcna(k.davcna) && <div className="b2bp-obv">Pregledujemo vašo prijavo. Naša izvozna ekipa vas bo kmalu kontaktirala. Pišete nam lahko na <a href="mailto:export@as-system.si">export@as-system.si</a>.</div>}
+        {k.status === "preverjanje" && !jeTujaDavcna(k.davcna) && <div className="b2bp-obv">Vašo prijavo pregledujemo. Dostop do vaših cen odobrimo ročno, praviloma v 1 delovnem dnevu — obvestimo vas po e-pošti. Do takrat vidite redne cene.</div>}
         {k.status === "caka_odobritev" && jeTujaDavcna(k.davcna) && (
           <div className="b2bp-obv">
             Hvala za registracijo. Naša izvozna ekipa vas bo kmalu kontaktirala in vam pripravila ponudbo. Pišete nam lahko na{" "}
@@ -118,7 +120,7 @@ async function Racun({ searchParams }) {
           <div><em>Davčna</em><b>{prikazDavcne(k.davcna)}</b></div>
           <div className="s2"><em>Sedež</em><b>{naslovPodjetja}</b></div>
           <div className="s2"><em>Uporabnik</em><b>{k.ime}</b><span>{k.email}{k.telefon ? ` · ${k.telefon}` : ""}</span></div>
-          <div><em>Plačilo</em><b>{aktiven ? `Na račun${k.rok_placila ? `, ${k.rok_placila} dni` : ""}` : "—"}</b></div>
+          <div><em>Plačilo</em><b>{aktiven ? (jeTujaDavcna(k.davcna) ? "Po ponudbi izvozne ekipe" : <>Na račun{k.rok_placila ? <>, {k.rok_placila} dni</> : null}</>) : "—"}</b></div>
           <div className="s2">
             <em>{k.prodajalna ? "Moja poslovalnica" : "Poslovalnice"}</em>
             {mojaPoslovalnica ? (
@@ -144,10 +146,10 @@ async function Racun({ searchParams }) {
                 </>
               ) : (
                 <>
-                  <b>Prodaja AS system</b>
+                  <b>{jeTujaDavcna(k.davcna) ? "Izvoz AS system" : "Prodaja AS system"}</b>
                   <ul className="on-stik">
                     <li><span>T</span><a href={`tel:${site.telefonRaw}`}>{site.telefon}</a></li>
-                    <li><span>@</span><a href={`mailto:${site.emailB2B}`}>{site.emailB2B}</a></li>
+                    <li><span>@</span><a href={`mailto:${podporaEmail}`}>{podporaEmail}</a></li>
                   </ul>
                 </>
               )}
@@ -351,7 +353,7 @@ async function Racun({ searchParams }) {
             ))}
           </div>
         )}
-        <p className="b2bp-noga">Vprašanja in spremembe podatkov podjetja ali poslovalnice: pišite na <a href={`mailto:${site.emailB2B}`}>{site.emailB2B}</a>.</p>
+        <p className="b2bp-noga">Vprašanja in spremembe podatkov podjetja ali poslovalnice: pišite na <a href={`mailto:${podporaEmail}`}>{podporaEmail}</a>.</p>
       </div>
     </section>
   );
