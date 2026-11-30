@@ -4533,3 +4533,7 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
 }
 .reg-mreza select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9ccce; background: #fff; font: inherit; color: inherit; height: 39px; }
 .reg-mreza small { display: block; margin-top: 4px; font-weight: 400; }
+
+/* Gumb »V košarico«: daljši prevodi (DE »In den Warenkorb«, HR …) se prelomijo v dve vrstici namesto da gredo čez rob */
+.g-vk > button, .vk > button { white-space: normal !important; line-height: 1.1; height: auto !important; min-height: 28px; padding-top: 3px; padding-bottom: 3px; overflow-wrap: normal; }
+@media (max-width: 1024px)  { .g-vk > button { min-height: 32px; } }
