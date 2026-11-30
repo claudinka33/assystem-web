@@ -77,7 +77,7 @@ function Obrazec({ zacetnaDavcna, zapri, znova }) {
                 inputMode="text"
               />
             </div>
-            <button className="gumb siv" type="button" onClick={poisci} disabled={isce || davcna.replace(/\D/g, "").length < 8}>
+            <button className="gumb siv" type="button" onClick={poisci} disabled={isce || davcna.replace(/[^0-9A-Za-z]/g, "").length < 8}>
               {isce ? "Iščem …" : "Poišči podjetje"}
             </button>
           </div>

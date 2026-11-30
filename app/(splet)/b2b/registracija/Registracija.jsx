@@ -4,17 +4,21 @@ import Link from "next/link";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { dogodek } from "@/lib/dogodki";
 import { registracija, poisciPodjetjeJavno } from "@/lib/akcije/b2b";
-import { prevedeno } from "@/lib/i18n/odjemalec";
+import { prevedeno, useJezik } from "@/lib/i18n/odjemalec";
+import { DRZAVE_B2B, EU_VIES } from "@/lib/b2b-drzave";
 
 function Registracija() {
   const [stanje, akcija, cakam] = useActionState(registracija, null);
+  const { jezik } = useJezik();
+  const [drzava, setDrzava] = useState(jezik === "hr" ? "HR" : jezik === "de" ? "DE" : jezik === "en" ? "" : "SI");
+  const tuj = drzava !== "SI";
   const [davcna, setDavcna] = useState("");
   const [podj, setPodj] = useState({ podjetje: "", naslov: "", posta: "", kraj: "" });
   const [iskanje, setIskanje] = useState(null);
   const [isce, zacni] = useTransition();
   const poisci = () =>
     zacni(async () => {
-      const r = await poisciPodjetjeJavno(davcna);
+      const r = await poisciPodjetjeJavno(davcna, drzava);
       setIskanje(r);
       if (r?.najdeno) setPodj({ podjetje: r.podjetje, naslov: r.naslov, posta: r.posta, kraj: r.kraj });
     });
@@ -29,6 +33,14 @@ function Registracija() {
         dostop po pregledu odobrimo ročno (praviloma v 1 delovnem dnevu) in vas obvestimo po e-pošti.
       </div>
     );
+  if (stanje?.ok && stanje.tuj)
+    return (
+      <div className="b2b-ok">
+        <b>Hvala za registracijo.</b> Na <b>{stanje.email}</b> smo poslali povezavo za potrditev e-naslova. Naša izvozna ekipa bo pregledala
+        vaše podatke in vas kmalu kontaktirala, da se dogovorimo o sodelovanju. Vprašanja lahko pošljete na{" "}
+        <a href="mailto:export@as-system.si">export@as-system.si</a>.
+      </div>
+    );
   if (stanje?.ok)
     return (
       <div className="b2b-ok">
@@ -39,14 +51,25 @@ function Registracija() {
   return (
     <form action={akcija}>
       {stanje?.napaka && <p className="blag-nap">{stanje.napaka}</p>}
+      <input type="hidden" name="jezik" value={jezik} />
       <div className="blag-polja reg-mreza">
         <label className="r2">
-          Davčna številka *
+          Država sedeža podjetja *
+          <select name="drzava" required value={drzava} onChange={(e) => { setDrzava(e.target.value); setIskanje(null); }}>
+            <option value="" disabled>Izberite državo</option>
+            {DRZAVE_B2B.map(([k, ime]) => (
+              <option key={k} value={k}>{ime}</option>
+            ))}
+          </select>
+          {tuj && drzava && <small>Za podjetja izven Slovenije: po registraciji vas kontaktira naša izvozna ekipa.</small>}
+        </label>
+        <label className="r2">
+          {tuj ? "ID za DDV / davčna številka *" : "Davčna številka *"}
           <span style={{ display: "flex", gap: 8 }}>
             <input
               name="davcna"
               required
-              placeholder="SI12345678"
+              placeholder={!tuj ? "SI12345678" : drzava === "HR" ? "HR12345678901" : drzava === "AT" ? "ATU12345678" : drzava ? `${drzava}…` : ""}
               inputMode="text"
               value={davcna}
               onChange={(e) => setDavcna(e.target.value)}
@@ -58,7 +81,7 @@ function Registracija() {
               }}
               style={{ flex: 1, minWidth: 0 }}
             />
-            <button type="button" className="b b-d" onClick={poisci} disabled={isce || davcna.replace(/\D/g, "").length < 8} style={{ whiteSpace: "nowrap", padding: "0 14px" }}>
+            <button type="button" className="b b-d" onClick={poisci} disabled={isce || (tuj ? !EU_VIES.has(drzava) || davcna.replace(/[^0-9A-Za-z]/g, "").length < 6 : davcna.replace(/\D/g, "").length < 8)} style={{ whiteSpace: "nowrap", padding: "0 14px" }}>
               {isce ? "Iščem …" : "Poišči"}
             </button>
           </span>
@@ -69,10 +92,12 @@ function Registracija() {
         <label className="r2">Ulica in hišna številka<input name="naslov" autoComplete="street-address" {...polje("naslov")} /></label>
         <label>Poštna številka<input name="posta" autoComplete="postal-code" {...polje("posta")} /></label>
         <label>Kraj<input name="kraj" autoComplete="address-level2" {...polje("kraj")} /></label>
-        <label className="r2">
-          Poslovalnica (neobvezno: prazno = sedež)
-          <input name="poslovalnica" placeholder="npr. PE Celje, Mariborska 10" />
-        </label>
+        {!tuj && (
+          <label className="r2">
+            Poslovalnica (neobvezno: prazno = sedež)
+            <input name="poslovalnica" placeholder="npr. PE Celje, Mariborska 10" />
+          </label>
+        )}
         <label>Ime in priimek *<input name="ime" required autoComplete="name" /></label>
         <label>Telefon *<input name="telefon" required autoComplete="tel" /></label>
         <label className="r2">Službeni e-naslov *<input name="email" type="email" required autoComplete="email" /></label>

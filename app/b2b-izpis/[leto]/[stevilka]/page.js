@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { prikazDavcne } from "@/lib/b2b-drzave";
 import { trenutniB2B, jeAktiven, racuniVklopljeni, prodajalneKupca, enotaVasco } from "@/lib/b2b";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import Natisni from "./Natisni";
@@ -132,7 +133,7 @@ export default async function IzpisRacuna({ params }) {
               <td>{g.komercialist ?? ""}</td>
               <td className={String(g.narocilo ?? "").length > 18 ? "mal" : ""}>{g.narocilo ?? ""}</td>
               <td>{d(g.datum_narocila)}</td>
-              <td>{g.davcna_kupca || `SI${k.davcna}`}</td>
+              <td>{g.davcna_kupca || prikazDavcne(k.davcna)}</td>
               <td>{ZAVEZANEC[g.davcni_zavezanec] ?? "je zavezanec"}</td>
             </tr>
           </tbody>

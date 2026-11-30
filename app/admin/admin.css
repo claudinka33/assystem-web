@@ -1264,3 +1264,4 @@ details.adm-obr { padding: 8px 12px; }
 .bz-vr.bz-izb { grid-template-columns: minmax(200px, 1.5fr) minmax(120px, 1fr) minmax(150px, 1.4fr) minmax(100px, .8fr) minmax(130px, 1fr) 80px 70px; }
 @media (max-width: 1100px) { .bz-vr.bz-izb { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .bz-vr.bz-izb { grid-template-columns: 1fr; } }
+.b2ba-tuj { font-style: normal; margin-left: 8px; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #1d5fa8; background: #e8f0fa; padding: 2px 6px; border-radius: 3px; }

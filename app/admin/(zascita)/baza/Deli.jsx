@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { prikazDavcne } from "@/lib/b2b-drzave";
 import { dodajPanogo, nastaviPanoge, shraniKontakt, uvoziVBazo, uskladiZResend, preklopiOdjavo, izbrisiKontaktIzBaze, izkljuciDomeno, odstraniIzkljucitev } from "@/lib/akcije/baza";
 import IzbrisiGumb from "../../IzbrisiGumb";
 
@@ -233,7 +234,7 @@ export function Vrstica({ k, panoge, poslovalnice = [] }) {
       <div className="bz-vr">
         <span className="bz-mail" title={k.email}>{k.email}</span>
         <span className="ell" data-l="Oseba">{k.ime || <span className="siv">—</span>}{k.telefon && <span className="siv"> · {k.telefon}</span>}</span>
-        <span className="ell" data-l="Podjetje" title={k.podjetje ?? ""}>{k.podjetje || <span className="siv">—</span>}{k.davcna && <span className="siv"> · SI{k.davcna}</span>}</span>
+        <span className="ell" data-l="Podjetje" title={k.podjetje ?? ""}>{k.podjetje || <span className="siv">—</span>}{k.davcna && <span className="siv"> · {prikazDavcne(k.davcna)}</span>}</span>
         <span className="ell" data-l="Poslovalnica" title={[k.poslovalnica, k.kraj].filter(Boolean).join(", ")}>
           {k.poslovalnica || k.kraj ? <>{k.poslovalnica}{k.poslovalnica && k.kraj ? ", " : ""}<span className="siv">{k.kraj}</span></> : <span className="siv">—</span>}
         </span>

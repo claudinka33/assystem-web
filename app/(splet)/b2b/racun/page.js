@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { prikazDavcne } from "@/lib/b2b-drzave";
 import { redirect } from "next/navigation";
 import OsnutekGumbi from "./OsnutekGumbi";
 import { trenutniB2B, prodajalneKupca, B2B_STATUSI, jeAktiven, racuniVklopljeni, enotaVasco, kolicinaZaPrikaz, posebneCene, cenaPakiranjaZaKupca, vpcArtikla } from "@/lib/b2b";
@@ -108,7 +109,7 @@ async function Racun({ searchParams }) {
 
         <div className="b2bp-pod">
           <div><em>Status</em><b style={{ color: aktiven ? "#1a7f3c" : "#b26a00" }}>{aktiven ? "Aktiven" : B2B_STATUSI[k.status] ?? k.status}</b></div>
-          <div><em>Davčna</em><b>SI{k.davcna}</b></div>
+          <div><em>Davčna</em><b>{prikazDavcne(k.davcna)}</b></div>
           <div className="s2"><em>Sedež</em><b>{naslovPodjetja}</b></div>
           <div className="s2"><em>Uporabnik</em><b>{k.ime}</b><span>{k.email}{k.telefon ? ` · ${k.telefon}` : ""}</span></div>
           <div><em>Plačilo</em><b>{aktiven ? `Na račun${k.rok_placila ? `, ${k.rok_placila} dni` : ""}` : "—"}</b></div>

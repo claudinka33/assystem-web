@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { prikazDavcne, jeTujaDavcna, imeDrzave, drzavaDavcne } from "@/lib/b2b-drzave";
 import { adminB2B, izbrisiB2B, preklopiRacuneB2B } from "@/lib/akcije/b2b";
 import { B2B_STATUSI } from "@/lib/b2b";
 import IzbrisiGumb from "../../IzbrisiGumb";
@@ -90,7 +91,7 @@ export default async function B2BKupci({ searchParams }) {
             const najStatus = [...uporabniki].sort((a, b) => VRSTNI_RED.indexOf(a.status) - VRSTNI_RED.indexOf(b.status))[0].status;
             const rac = racuniPartnerja[String(g.vasco_partner)];
             const isk = norm([
-              g.vasco_naziv, g.podjetje, g.davcna, `si${g.davcna}`, g.vasco_partner, g.vasco_naslov, g.vasco_posta, g.naslov, g.posta, g.kraj,
+              g.vasco_naziv, g.podjetje, g.davcna, `si${g.davcna}`, jeTujaDavcna(g.davcna) ? `tujina ${imeDrzave(drzavaDavcne(g.davcna))}` : "", g.vasco_partner, g.vasco_naslov, g.vasco_posta, g.naslov, g.posta, g.kraj,
               ...uporabniki.flatMap((k) => [k.ime, k.email, k.telefon, k.poslovalnica_vnos]),
               ...pr.flatMap((p) => [p.naziv, p.naziv2, p.naslov, p.posta]),
               ...(g.vasco_emaili ?? []),
@@ -99,9 +100,9 @@ export default async function B2BKupci({ searchParams }) {
             return (
               <details key={g.davcna} className="b2ba-podj" data-isk={isk} data-status={statusi} data-racuni={rac ? "1" : ""}>
                 <summary className="b2ba-vr">
-                  <span className="ime">{kljuc === "aktivni" && <span className="b2ba-zap">{zap + 1}.</span>}<b>{g.vasco_naziv || g.podjetje}</b>{g.ustavljena_prodaja && <i className="b2ba-ust">ustavljena prodaja</i>}</span>
-                  <span data-l="Davčna">SI{g.davcna}</span>
-                  <span data-l="Vasco">{g.vasco_partner ?? <i className="b2ba-rd">ni v Vascu</i>}</span>
+                  <span className="ime">{kljuc === "aktivni" && <span className="b2ba-zap">{zap + 1}.</span>}<b>{g.vasco_naziv || g.podjetje}</b>{g.ustavljena_prodaja && <i className="b2ba-ust">ustavljena prodaja</i>}{jeTujaDavcna(g.davcna) && <i className="b2ba-tuj">{imeDrzave(drzavaDavcne(g.davcna))}</i>}</span>
+                  <span data-l="Davčna">{prikazDavcne(g.davcna)}</span>
+                  <span data-l="Vasco">{g.vasco_partner ?? (jeTujaDavcna(g.davcna) ? <span className="siv">izvoz</span> : <i className="b2ba-rd">ni v Vascu</i>)}</span>
                   <span data-l="Sedež" className="siv ell">{g.vasco_naslov ? `${g.vasco_naslov}, ${g.vasco_posta ?? ""}` : `${g.naslov ?? ""} ${g.posta ?? ""} ${g.kraj ?? ""}`}</span>
                   <span data-l="Uporabniki" className="c">{uporabniki.length}</span>
                   <span data-l="Poslovalnice" className="c">{pr.length || "—"}</span>

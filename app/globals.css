@@ -4531,3 +4531,5 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
   .fg-tab button { flex: none; padding: 7px 11px; font-size: 12.5px; gap: 6px; white-space: nowrap; }
   .fg-tab button small { font-size: 10px; padding: 1px 6px; }
 }
+.reg-mreza select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9ccce; background: #fff; font: inherit; color: inherit; height: 39px; }
+.reg-mreza small { display: block; margin-top: 4px; font-weight: 400; }
