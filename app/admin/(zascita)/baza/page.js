@@ -3,8 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { Suspense } from "react";
 import IskalnikBaze from "./IskalnikBaze";
 import { REGIJE, RAZVRSTI, filtrRegije } from "@/lib/baza-regije";
-import { KontaktObrazec, UvozBaze, UskladiGumb, Vrstica, NovaPanoga, IzkljuciDomeno } from "./Deli";
-import { izkljucitve } from "@/lib/baza";
+import { KontaktObrazec, UvozBaze, UskladiGumb, Vrstica, NovaPanoga, IzkljuciDomeno, IzbrisanVrstica } from "./Deli";
+import { izkljucitve, arhivIzbrisanih } from "@/lib/baza";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +43,21 @@ export default async function Baza({ searchParams }) {
   };
   const poRegijah = REGIJE.map(([r]) => vrstice.filter((v) => regijaJS(v.posta, r)).length);
   const izk = await izkljucitve(sb);
+  // seznam izbrisanih: vsi arhivirani kontakti + naslovi/domene brez arhiva
+  const arhiv = await arhivIzbrisanih(sb);
+  const vArhivu = new Set(arhiv.map((x) => x.kontakt?.email));
+  const domeneZArhivom = new Set(arhiv.filter((x) => x.razlog?.startsWith("domena:")).map((x) => x.razlog.slice(7)));
+  const izbrisani = [
+    ...arhiv,
+    ...[...izk.emaili].filter((e) => !vArhivu.has(e)).map((e) => ({ kontakt: { email: e }, razlog: "ročno" })),
+    ...[...izk.domene].filter((d) => !domeneZArhivom.has(d)).map((d) => ({ kontakt: {}, razlog: `domena:${d}` })),
+  ].sort((a, b) => String(b.izbrisan ?? "").localeCompare(String(a.izbrisan ?? "")) || String(a.kontakt?.email ?? a.razlog).localeCompare(String(b.kontakt?.email ?? b.razlog)));
+  const jeIzbrisani = p === "izbrisani";
+  const besedeIzb = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const izbrisaniPrikaz = izbrisani.filter((x) => {
+    const niz = [x.kontakt?.email, x.kontakt?.ime, x.kontakt?.podjetje, x.kontakt?.kraj, x.razlog].join(" ").toLowerCase();
+    return besedeIzb.every((b) => niz.includes(b));
+  });
   const imePanoge = Object.fromEntries((panoge ?? []).map((pa) => [pa.sifra, pa.ime]));
 
   // seznam
@@ -80,7 +95,7 @@ export default async function Baza({ searchParams }) {
     if (o.stran !== "1") sp.set("stran", o.stran);
     return `/admin/baza${sp.toString() ? `?${sp}` : ""}`;
   };
-  const izbranaPanoga = p === "nerazvrsceni" ? "Nerazvrščeni" : Number(p) ? imePanoge[Number(p)] : "Vsi kontakti";
+  const izbranaPanoga = jeIzbrisani ? "Izbrisani – nikoli več" : p === "nerazvrsceni" ? "Nerazvrščeni" : Number(p) ? imePanoge[Number(p)] : "Vsi kontakti";
 
   return (
     <>
@@ -101,6 +116,7 @@ export default async function Baza({ searchParams }) {
           <aside className="bz-panoge">
             <Link href={url({ p: "" })} className={!p ? "on" : ""}><span>Vsi kontakti</span><em>{vsi}</em></Link>
             <Link href={url({ p: "nerazvrsceni" })} className={`bz-nerazv${p === "nerazvrsceni" ? " on" : ""}`}><span>⚑ Nerazvrščeni</span><em>{nerazvrsceni}</em></Link>
+            <Link href={url({ p: "izbrisani", red: "" })} className={`bz-izbrisani-l${jeIzbrisani ? " on" : ""}`}><span>🗑 Izbrisani – nikoli več</span><em>{izbrisani.length}</em></Link>
             <div className="bz-loc">Panoge</div>
             {(panoge ?? []).map((pa) => (
               <Link key={pa.sifra} href={url({ p: String(pa.sifra) })} className={Number(p) === pa.sifra ? "on" : ""}>
@@ -131,37 +147,46 @@ export default async function Baza({ searchParams }) {
             </div>
 
             <div className="bz-naslov">
-              <b>{izbranaPanoga}</b> <span className="siv">{count ?? 0} kontaktov{q ? ` · iskanje »${q}«` : ""}{vir ? ` · vir ${vir}` : ""}{regija ? ` · ${REGIJE.find((x) => x[0] === regija)?.[1] ?? ""}` : ""}</span>
+              <b>{izbranaPanoga}</b> <span className="siv">{jeIzbrisani ? izbrisaniPrikaz.length : count ?? 0} kontaktov{q ? ` · iskanje »${q}«` : ""}{vir ? ` · vir ${vir}` : ""}{regija ? ` · ${REGIJE.find((x) => x[0] === regija)?.[1] ?? ""}` : ""}</span>
               {p === "nerazvrsceni" && <span className="bz-namig">Pri vsakem kontaktu izberi panogo — kontakt se takoj premakne.</span>}
             </div>
 
-            <details className="bz-izbrisani" style={{ margin: "0 0 10px" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 700, color: "#c8102e", fontSize: 13 }}>
-                Izbrisani – nikoli več ({izk.emaili.size + izk.domene.size})
-              </summary>
-              <div style={{ paddingTop: 8 }}>
-                <IzkljuciDomeno emaili={[...izk.emaili].sort()} domene={[...izk.domene].sort()} />
+            {jeIzbrisani ? (
+              <>
+                <details className="bz-dodaj" style={{ marginBottom: 10 }}>
+                  <summary className="gumb">🗑 Izbriši e-naslov ali domeno za vedno</summary>
+                  <div className="bz-pop"><IzkljuciDomeno /></div>
+                </details>
+                <p className="bz-namig" style={{ margin: "0 0 10px" }}>Ti kontakti niso v bazi, ne dobijo mailingov in jih noben uvoz (Vasco, Excel), obrazec ali uskladitev z Resend ne doda nazaj. »Vrni« jih vrne v bazo s prejšnjimi podatki.</p>
+                <div className="bz-tab">
+                  <div className="bz-vr bz-gl bz-izb">
+                    <span>E-naslov</span><span>Ime in priimek</span><span>Podjetje</span><span>Kraj</span><span>Zakaj</span><span>Izbrisan</span><span></span>
+                  </div>
+                  {izbrisaniPrikaz.length === 0 && <p className="bz-prazno">Ni izbrisanih kontaktov.</p>}
+                  {izbrisaniPrikaz.map((x) => <IzbrisanVrstica key={x.kontakt?.email || x.razlog} x={x} />)}
+                </div>
+              </>
+            ) : (
+              <div className="bz-tab">
+                <div className="bz-vr bz-gl">
+                  {["email", "ime", "podjetje", "kraj", "panoga", "stanje"].map((k) => {
+                    const akt = kljucRed === k;
+                    return (
+                      <Link key={k} href={url({ red: akt && narascajoce ? `-${k}` : k })} className={`bz-sort${akt ? " on" : ""}`} title="Razvrsti">
+                        {RAZVRSTI[k][1]} <i>{akt ? (narascajoce ? "▲" : "▼") : "↕"}</i>
+                      </Link>
+                    );
+                  })}
+                  <Link href={url({ red: kljucRed === "dodan" && !narascajoce ? "dodan" : "-dodan" })} className={`bz-sort${kljucRed === "dodan" ? " on" : ""}`} title="Razvrsti po datumu dodajanja">Novi <i>{kljucRed === "dodan" ? (narascajoce ? "▲" : "▼") : "↕"}</i></Link>
+                </div>
+                {(kontakti ?? []).length === 0 && <p className="bz-prazno">Ni kontaktov.</p>}
+                {(kontakti ?? []).map((k) => (
+                  <Vrstica key={k.email} k={k} panoge={panoge ?? []} poslovalnice={peZa(k.vasco_partner)} />
+                ))}
               </div>
-            </details>
-            <div className="bz-tab">
-              <div className="bz-vr bz-gl">
-                {["email", "ime", "podjetje", "kraj", "panoga", "stanje"].map((k) => {
-                  const akt = kljucRed === k;
-                  return (
-                    <Link key={k} href={url({ red: akt && narascajoce ? `-${k}` : k })} className={`bz-sort${akt ? " on" : ""}`} title="Razvrsti">
-                      {RAZVRSTI[k][1]} <i>{akt ? (narascajoce ? "▲" : "▼") : "↕"}</i>
-                    </Link>
-                  );
-                })}
-                <Link href={url({ red: kljucRed === "dodan" && !narascajoce ? "dodan" : "-dodan" })} className={`bz-sort${kljucRed === "dodan" ? " on" : ""}`} title="Razvrsti po datumu dodajanja">Novi <i>{kljucRed === "dodan" ? (narascajoce ? "▲" : "▼") : "↕"}</i></Link>
-              </div>
-              {(kontakti ?? []).length === 0 && <p className="bz-prazno">Ni kontaktov.</p>}
-              {(kontakti ?? []).map((k) => (
-                <Vrstica key={k.email} k={k} panoge={panoge ?? []} poslovalnice={peZa(k.vasco_partner)} />
-              ))}
-            </div>
 
-            {strani > 1 && (
+            )}
+            {!jeIzbrisani && strani > 1 && (
               <div className="bz-strani">
                 {st > 1 && <Link className="gumb siv mini" href={url({ stran: String(st - 1) })}>← Prejšnja</Link>}
                 <span className="siv">Stran {st} / {strani}</span>

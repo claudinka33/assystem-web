@@ -1260,3 +1260,7 @@ details.adm-obr { padding: 8px 12px; }
 .b2ba-sek-neaktivni .b2ba-sek-gl { border-left: 4px solid #cb2026; }
 .b2ba-sek-aktivni .b2ba-sek-gl { border-left: 4px solid #1a9a4b; }
 .b2ba-zap { display: inline-block; min-width: 26px; color: var(--a-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bz-panoge .bz-izbrisani-l { font-weight: 700; color: #c8102e; }
+.bz-vr.bz-izb { grid-template-columns: minmax(200px, 1.5fr) minmax(120px, 1fr) minmax(150px, 1.4fr) minmax(100px, .8fr) minmax(130px, 1fr) 80px 70px; }
+@media (max-width: 1100px) { .bz-vr.bz-izb { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .bz-vr.bz-izb { grid-template-columns: 1fr; } }

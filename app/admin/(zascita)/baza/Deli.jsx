@@ -261,7 +261,7 @@ export function Vrstica({ k, panoge, poslovalnice = [] }) {
   );
 }
 
-export function IzkljuciDomeno({ domene, emaili = [] }) {
+export function IzkljuciDomeno() {
   const [stanje, akcija, caka] = useActionState(izkljuciDomeno, null);
   const [, zacni] = useTransition();
   return (
@@ -285,18 +285,33 @@ export function IzkljuciDomeno({ domene, emaili = [] }) {
         {stanje?.napaka && <span className="bz-ne">{stanje.napaka}</span>}
         {stanje?.ok && <span className="bz-ok">✓ {stanje.sporocilo}</span>}
       </div>
-      {domene.length + emaili.length > 0 && (
-        <div className="bz-cb">
-          <span className="siv">Izbrisani ({domene.length + emaili.length}):</span>
-          {[...emaili, ...domene].map((d) => (
-            <span key={d} className="znacka ne">
-              {d}{" "}
-              <button type="button" style={{ border: 0, background: "none", cursor: "pointer", color: "#cb2026" }} title="Spet dovoli" onClick={() => zacni(() => odstraniIzkljucitev(d))}>×</button>
-            </span>
-          ))}
-        </div>
-      )}
     </form>
+  );
+}
+
+// Vrstica na seznamu »Izbrisani – nikoli več« z gumbom »Vrni«.
+export function IzbrisanVrstica({ x }) {
+  const [caka, zacni] = useTransition();
+  const k = x.kontakt ?? {};
+  const domena = x.razlog?.startsWith("domena:") ? x.razlog.slice(7) : null;
+  const vrni = () => {
+    const vpr = domena
+      ? `Vrnem v bazo VSE kontakte z domeno @${domena} in domeno spet dovolim?`
+      : `Vrnem ${k.email} nazaj v bazo (s panogami, kot je bil)?`;
+    if (window.confirm(vpr)) zacni(() => odstraniIzkljucitev(domena ?? k.email));
+  };
+  return (
+    <div className="bz-k">
+      <div className="bz-vr bz-izb">
+        <span className="bz-mail" title={k.email}>{k.email || <span className="siv">vsi naslovi @{domena}</span>}</span>
+        <span className="ell" data-l="Oseba">{k.ime || <span className="siv">—</span>}{k.telefon && <span className="siv"> · {k.telefon}</span>}</span>
+        <span className="ell" data-l="Podjetje" title={k.podjetje ?? ""}>{k.podjetje || <span className="siv">—</span>}</span>
+        <span className="ell" data-l="Kraj">{k.kraj || <span className="siv">—</span>}</span>
+        <span className="ell" data-l="Zakaj">{domena ? <>domena <b>@{domena}</b></> : "posamezen naslov"}</span>
+        <span className="siv" data-l="Izbrisan">{x.izbrisan ? new Date(x.izbrisan).toLocaleDateString("sl-SI") : "—"}</span>
+        <button type="button" className="bz-uredi" disabled={caka} onClick={vrni} title="Vrni v bazo">{caka ? "…" : "Vrni ↩"}</button>
+      </div>
+    </div>
   );
 }
 
