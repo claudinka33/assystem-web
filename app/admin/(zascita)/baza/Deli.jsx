@@ -59,6 +59,22 @@ export function PanogaIzbira({ email, panoge, izbrane }) {
             ))}
             {seznam.length === 0 && <span className="siv" style={{ padding: 6 }}>Ni zadetkov</span>}
           </div>
+          <button
+            type="button"
+            className="bz-pan-izbrisi"
+            style={{ display: "block", width: "100%", marginTop: 4, padding: "7px 8px", border: 0, borderTop: "1px solid #eceef0", background: "#fff5f5", color: "#c8102e", fontWeight: 700, fontSize: 12.5, textAlign: "left", cursor: "pointer", borderRadius: 4 }}
+            onClick={() => {
+              if (!window.confirm(`Izbrišem ${email} za vedno?\n\nKontakt gre iz baze in iz Resenda ter na seznam »Izbrisani – nikoli več«. Noben uvoz (Vasco, Excel) ali obrazec ga ne doda nazaj in ne dobi več mailingov.`)) return;
+              setOdprto(false);
+              zacni(async () => {
+                const fd = new FormData();
+                fd.set("id", email);
+                await izbrisiKontaktIzBaze(fd);
+              });
+            }}
+          >
+            🗑 Izbrisani – nikoli več
+          </button>
         </div>
       )}
     </span>
