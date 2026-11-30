@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { prikazDavcne } from "@/lib/b2b-drzave";
+import { prikazDavcne, jeTujaDavcna } from "@/lib/b2b-drzave";
 import { redirect } from "next/navigation";
 import OsnutekGumbi from "./OsnutekGumbi";
 import { trenutniB2B, prodajalneKupca, B2B_STATUSI, jeAktiven, racuniVklopljeni, enotaVasco, kolicinaZaPrikaz, posebneCene, cenaPakiranjaZaKupca, vpcArtikla } from "@/lib/b2b";
@@ -99,7 +99,13 @@ async function Racun({ searchParams }) {
         {potrjeno && <div className="b2bp-obv ok">E-naslov je potrjen.</div>}
         {geslo && <div className="b2bp-obv ok">Novo geslo je shranjeno.</div>}
         {k.status === "preverjanje" && <div className="b2bp-obv">Vašo prijavo pregledujemo. Dostop do vaših cen odobrimo ročno, praviloma v 1 delovnem dnevu — obvestimo vas po e-pošti. Do takrat vidite redne cene.</div>}
-        {k.status === "caka_odobritev" && (
+        {k.status === "caka_odobritev" && jeTujaDavcna(k.davcna) && (
+          <div className="b2bp-obv">
+            Hvala za registracijo. Naša izvozna ekipa vas bo kmalu kontaktirala in vam pripravila ponudbo. Pišete nam lahko na{" "}
+            <a href="mailto:export@as-system.si">export@as-system.si</a>.
+          </div>
+        )}
+        {k.status === "caka_odobritev" && !jeTujaDavcna(k.davcna) && (
           <div className="b2bp-obv">
             Registracija čaka na odobritev. Ko jo odobrimo, vas obvestimo po e-pošti. Za hitrejšo odobritev pokličite <a href={`tel:${site.telefonRaw}`}>{site.telefon}</a>.
           </div>
