@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import { useActionState, useEffect } from "react";
 import { dogodek } from "@/lib/dogodki";
 import { posljiPovprasevanje } from "@/lib/akcije/obrazci";
@@ -41,6 +42,7 @@ function ObrazecPovprasevanje({ vir = "kontakt", izdelek, naslov, dodatnaPolja =
         aria-hidden="true"
         style={{ position: "absolute", left: "-9999px" }}
       />
+      <ZascitaObrazca stanje={stanje} />
 
       {stanje?.stanje === "napaka" && <p className="obr-napaka">{stanje.sporocilo}</p>}
 

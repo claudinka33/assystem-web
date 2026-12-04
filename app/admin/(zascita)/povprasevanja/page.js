@@ -1,7 +1,7 @@
 import KljukicaZakljuceno from "./KljukicaZakljuceno";
 import { virPovprasevanja } from "@/lib/viri-povprasevanj";
 import { supabaseAdmin, trenutniAdmin } from "@/lib/supabase-server";
-import { spremeniStatusPovprasevanja } from "@/lib/akcije/skupno";
+import { spremeniStatusPovprasevanja, niSpamPovprasevanje } from "@/lib/akcije/skupno";
 import OdgovorPovprasevanju from "@/components/admin/OdgovorPovprasevanju";
 import { stevilo, STRANKA, NOVO } from "@/lib/sklanjanje";
 import OdpriPoHashu from "@/components/admin/OdpriPoHashu";
@@ -240,7 +240,9 @@ export default async function Povprasevanja() {
   const admin = await trenutniAdmin();
   const { data } = await supabaseAdmin().from("povprasevanja").select("*").order("ustvarjeno", { ascending: false }).limit(500);
 
-  const seznam = data ?? [];
+  // Spam, ki ga je ustavila zaščita obrazcev, je ločen (mail zanj ni bil poslan).
+  const spam = (data ?? []).filter((p) => p.vir === "spam");
+  const seznam = (data ?? []).filter((p) => p.vir !== "spam");
   // Povezave do priloženih datotek (zasebna shramba, povezava velja 1 uro)
   const podpisi = async (x) => {
     if (x?.datoteka) {
@@ -280,6 +282,29 @@ export default async function Povprasevanja() {
               <Nit key={n.zadnje.id} n={n} admin={admin} />
             ))}
           </section>
+        )}
+        {spam.length > 0 && (
+          <details className="povp-arhiv">
+            <summary style={{ cursor: "pointer", padding: "12px 18px", fontSize: 13, fontWeight: 600, color: "#6e767e" }}>
+              Spam ({spam.length}) — samodejno ustavljeno, mail ni bil poslan
+            </summary>
+            {spam.map((p) => (
+              <div key={p.id} style={{ padding: "10px 18px", borderTop: "1px solid #f0f2f4", fontSize: 13 }}>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                  <b>{p.ime}</b>
+                  <span>{p.email}</span>
+                  {p.telefon && <span>{p.telefon}</span>}
+                  <time style={{ color: "#6e767e" }}>{cas(p.ustvarjeno)}</time>
+                  <form action={niSpamPovprasevanje} style={{ marginLeft: "auto" }}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <button type="submit" className="gumb siv mini">Ni spam — vrni med povpraševanja</button>
+                  </form>
+                </div>
+                <div style={{ color: "#6e767e", marginTop: 4 }}>{p.opomba}</div>
+                <div style={{ marginTop: 4, whiteSpace: "pre-wrap" }}>{(p.sporocilo ?? "").slice(0, 400)}</div>
+              </div>
+            ))}
+          </details>
         )}
       </div>
     </>

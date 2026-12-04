@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect } from "react";
@@ -41,6 +42,7 @@ function PrijavaNovice() {
               aria-hidden="true"
               style={{ position: "absolute", left: "-9999px" }}
             />
+            <ZascitaObrazca stanje={stanje} />
             <div className="enov-vrsta">
               <label className="sr-only" htmlFor="enov-ime">Ime</label>
               <input id="enov-ime" name="ime" type="text" placeholder="Ime" autoComplete="given-name" />

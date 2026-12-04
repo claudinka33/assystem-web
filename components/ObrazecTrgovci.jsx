@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import { useActionState, useEffect, useState } from "react";
 import { dogodek } from "@/lib/dogodki";
 import { posljiPovprasevanje } from "@/lib/akcije/obrazci";
@@ -83,6 +84,7 @@ function ObrazecTrgovci() {
       <input type="hidden" name="dod:Program" value={programi.join(", ")} />
       <input type="hidden" name="dod:Prostor za polico" value={prostor} />
       <input type="text" name="polje_za_robote" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <ZascitaObrazca stanje={stanje} />
 
       {stanje?.stanje === "napaka" && <p className="obr-napaka">{stanje.sporocilo}</p>}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -97,6 +98,7 @@ function PopupB2B({ n = PRIVZETO_POPUP }) {
               <p className="popb2b-opis">{krepko(n.opis)}</p>
               <form action={oddaj}>
                 <input type="text" name="polje_za_robote" tabIndex={-1} autoComplete="off" style={{ position: "absolute", left: -9999 }} aria-hidden="true" />
+                <ZascitaObrazca stanje={stanje} />
                 <input type="hidden" name="stran" value={pot} />
                 <input type="email" name="email" required placeholder="Službeni e-naslov *" autoComplete="email" autoFocus />
                 <div className="popb2b-vrsta">

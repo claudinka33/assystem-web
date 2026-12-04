@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import { useActionState, useEffect, useState } from "react";
 import { dogodek } from "@/lib/dogodki";
 import { posljiPovprasevanje } from "@/lib/akcije/obrazci";
@@ -68,6 +69,7 @@ function ObrazecPrivateLabel() {
       <input type="hidden" name="dod:Embalaža" value={embalaza} />
       <input type="hidden" name="dod:Letna količina" value={kolicina} />
       <input type="text" name="polje_za_robote" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <ZascitaObrazca stanje={stanje} />
 
       {stanje?.stanje === "napaka" && <p className="obr-napaka">{stanje.sporocilo}</p>}
 

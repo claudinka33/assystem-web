@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { dogodek } from "@/lib/dogodki";
 import { posljiPovprasevanje } from "@/lib/akcije/obrazci";
@@ -94,6 +95,7 @@ function BespokeObrazec() {
       <input type="hidden" name="dod:Material" value={material} />
       <input type="hidden" name="dod:Površinska zaščita" value={zascita} />
       <input type="text" name="polje_za_robote" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+      <ZascitaObrazca stanje={stanje} />
 
       <ol className="bo-koraki">
         {KORAKI.map((k, i) => (

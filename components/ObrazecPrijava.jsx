@@ -1,5 +1,6 @@
 "use client";
 
+import ZascitaObrazca from "@/components/ZascitaObrazca";
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { dogodek } from "@/lib/dogodki";
@@ -36,6 +37,7 @@ function ObrazecPrijava({ delovnaMesta = [], izbrano }) {
         aria-hidden="true"
         style={{ position: "absolute", left: "-9999px" }}
       />
+      <ZascitaObrazca stanje={stanje} />
 
       {stanje?.stanje === "napaka" && <p className="obr-napaka">{stanje.sporocilo}</p>}
 
