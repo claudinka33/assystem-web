@@ -74,8 +74,8 @@ function ObrazecPrijava({ delovnaMesta = [], izbrano }) {
       </div>
 
       <div className="obr-polje">
-        <label htmlFor="cv">Življenjepis * (PDF, DOC, do 10 MB)</label>
-        <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx" required />
+        <label htmlFor="cv">Življenjepis * (PDF, DOC, PNG, JPG, do 10 MB)</label>
+        <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required />
       </div>
 
       <div className="obr-polje">
