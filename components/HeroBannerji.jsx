@@ -74,7 +74,7 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
         return (
           <section
             key={k}
-            className={`hero hb-sl${b.tip === "video" ? " hero-video" : ""}${b.tip === "program" ? " hb-prog" : ""}${k === i ? " on" : ""}`}
+            className={`hero hb-sl${b.razred ? " " + b.razred : ""}${b.tip === "video" ? " hero-video" : ""}${b.tip === "program" ? " hb-prog" : ""}${k === i ? " on" : ""}`}
             aria-hidden={k === i ? undefined : "true"}
             inert={k === i ? undefined : true}
           >
@@ -86,9 +86,21 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
             )}
             <div className="w">
               <div>
+                {b.logo && (
+                  <span className="hb-logo">
+                    <Image src={b.logo} alt={b.logoAlt ?? ""} width={b.logoSirina ?? 220} height={b.logoVisina ?? 60} style={{ width: "auto", height: "100%" }} />
+                  </span>
+                )}
                 {b.oznaka && <span className="kick">{b.oznaka}</span>}
                 <Naslov className="hb-naslov">{b.naslov}</Naslov>
                 {b.besedilo && <p>{b.besedilo}</p>}
+                {b.znacke?.length > 0 && (
+                  <ul className="hb-znacke">
+                    {b.znacke.map((z) => (
+                      <li key={z}>{z}</li>
+                    ))}
+                  </ul>
+                )}
                 {b.gumbi?.length > 0 && (
                   <div className="acts">
                     {b.gumbi.map((g) =>

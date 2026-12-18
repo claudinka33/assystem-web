@@ -88,6 +88,27 @@ async function Domov() {
             opomba: "Šmarje pri Jelšah · Bistrica ob Sotli",
           },
           {
+            tip: "slika",
+            razred: "hb-izdelek",
+            logo: "/slike/znamke/asfix-logo-negativ.png",
+            logoAlt: "ASfix",
+            logoSirina: 800,
+            logoVisina: 297,
+            oznaka: "Naša blagovna znamka",
+            naslov: "Jekleno sidro TXH7.",
+            besedilo:
+              "Nosilno sidro za beton z evropsko tehnično oceno. Razvijemo in izdelamo ga sami, od hladnega kovanja do pakiranja. M8, M10 in M12, dolžine od 60 do 150 mm.",
+            znacke: ["ETA-21/0597", "CE", "DoP 01/22", "Lastna proizvodnja"],
+            gumbi: [
+              { naziv: "Poglej TXH7", pot: "/program/pritrdila-za-beton/jekleno-sidro-txh7", slog: "bel" },
+              { naziv: "Evropska tehnična ocena (PDF)", pot: "/dokumenti/ETA-21-0597_TXH7_SL.pdf", slog: "obroba" },
+            ],
+            slika: "/slike/kakovost/hero-txh7.png",
+            alt: "ASfix jekleno sidro TXH7 v vrečki",
+            sirina: 1206,
+            visina: 1039,
+          },
+          {
             tip: "b2b",
             oznaka: "B2B portal za podjetja",
             naslov: "Naročajte po svojih cenah.",
