@@ -650,7 +650,9 @@ function camAt(t){const K=KEYS,n=K.length;if(t<=K[0].t)t=K[0].t;if(t>=K[n-1].t)t
   cam.position.set(g.x+Math.sin(v.yaw)*cp*L,g.y+Math.sin(v.pit)*L,g.z+Math.cos(v.yaw)*cp*L);cam.lookAt(g);return L}
 let W=1,H=1;
 function size(){W=hero.clientWidth;H=hero.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;
-  curves(W<700?1.55:W<1100?1.2:1);if(W>900)cam.setViewOffset(W,H,-W*.17,0,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();if(rm)frame(16)}
+  const tall=H>W*.9; // telefon: besedilo je zgoraj, stavbo premaknemo v spodnji del
+  curves(tall?1.42:W<700?1.55:W<1100?1.2:1);
+  if(W>900)cam.setViewOffset(W,H,-W*.17,0,W,H);else if(tall)cam.setViewOffset(W,H,0,-H*.17,W,H);else cam.clearViewOffset();cam.updateProjectionMatrix();if(rm)frame(16)}
 new ResizeObserver(size).observe(hero);
 function frame(t){
   if(items.length<TAG.length-3)prep();else if(TAG.some(o=>!o.userData.base&&o.userData.kind&&o.userData.kind!='ground'&&o.userData.kind!='creek'&&o.userData.kind!='none'&&!ANCH.includes(o)))prep();

@@ -4573,3 +4573,6 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
 .hero.hb-3d .w { position: relative; z-index: 2; }
 .hero.hb-3d .w > div { opacity: 0; transform: translateY(16px); transition: opacity 0.9s ease, transform 0.9s ease; }
 .hero.hb-3d.hb-3d-tekst .w > div { opacity: 1; transform: none; }
+/* 3D banner: gumb za video in besedilo morata biti berljiva tudi čez svetlo sceno */
+.hero.hb-3d .b-video { background: rgba(27, 30, 33, 0.82); padding: 8px 18px 8px 8px; }
+.hero.hb-3d .w > div > p, .hero.hb-3d .hb-naslov { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
