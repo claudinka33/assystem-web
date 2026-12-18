@@ -668,10 +668,11 @@ const say=m=>{try{parent!==window&&parent.postMessage({as3d:m},location.origin)}
 if(rm){show();frame(16);say('tekst')}
 else{const LOOP=28;let t0=performance.now(),sT=0,sK=0;
   const tick=now=>{let t=window.__T??(now-t0)/1000;
+    if(parent!==window&&t>LOOP-.9)t=LOOP-.9; // na spletni strani: ostane na zadnji sliki, banner zamenja stran
     if(t>LOOP){t0=now;t=0;cv.style.opacity='1';sT=sK=0}
     if(t>13.5&&!sT){sT=1;say('tekst')}
-    if(t>LOOP-.8&&!sK){sK=1;say('konec')}
-    if(t>LOOP-.8)cv.style.opacity='0';
+    if(t>=LOOP-.9&&!sK){sK=1;say('konec')}
+    if(t>LOOP-.8&&parent===window)cv.style.opacity='0';
     if(t>14.4)show();
     dots.style.setProperty('--p',Math.min(100,t/16*100)+'%');
     frame(t);requestAnimationFrame(tick)};

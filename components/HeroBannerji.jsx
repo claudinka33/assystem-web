@@ -52,15 +52,11 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
   const [tekst3d, setTekst3d] = useState(-1); // indeks 3D bannerja, ki že kaže besedilo
   const n = bannerji.length;
   const je3d = bannerji[i]?.tip === "3d";
-  const pavzaRef = useRef(false);
   const okvirRef = useRef(null);
   // 3D iframe se naloži šele v brskalniku (po hidraciji), da animacija ne steče dvakrat.
   useEffect(() => {
     if (je3d && okvirRef.current && !okvirRef.current.src) okvirRef.current.src = bannerji[i].okvir;
   }, [i, je3d, bannerji]);
-  useEffect(() => {
-    pavzaRef.current = pavza;
-  }, [pavza]);
 
   // 3D banner sporoča iz iframa: "tekst" (stavba je sestavljena) in "konec" (animacija je končana).
   useEffect(() => {
@@ -68,7 +64,7 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
     const naSporocilo = (e) => {
       if (e.origin !== window.location.origin || !e.data?.as3d) return;
       if (e.data.as3d === "tekst") setTekst3d(i);
-      if (e.data.as3d === "konec" && !pavzaRef.current) setI((x) => (x + 1) % n);
+      if (e.data.as3d === "konec") setI((x) => (x + 1) % n); // vedno ob koncu animacije, tudi če je miška na bannerju
     };
     window.addEventListener("message", naSporocilo);
     const rezerva = setTimeout(() => setTekst3d(i), 16000); // če 3D ne steče (npr. brez WebGL)
