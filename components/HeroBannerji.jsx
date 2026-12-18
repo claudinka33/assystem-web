@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import VideoOzadje from "@/components/VideoOzadje";
@@ -9,7 +9,7 @@ import { prevedeno } from "@/lib/i18n/odjemalec";
 const CAS = 5000; // menjava bannerja na 5 s
 
 /* Glava domače strani: bannerji, ki se menjajo vsakih 5 s.
-   bannerji: [{ tip: "video" | "slika", oznaka, naslov, besedilo, gumbi: [{ naziv, pot, slog, zunanja }], video, poster, slika, alt, opomba }] */
+   bannerji: [{ tip: "video" | "slika" | "3d" (okvir = pot do 3D strani, cas = trajanje v ms), oznaka, naslov, besedilo, gumbi: [{ naziv, pot, slog, zunanja }], video, poster, slika, alt, opomba }] */
 /* Prikaz B2B portala: cenik podjetja, hitro naročanje, status naročila */
 function B2bZaslon() {
   const vrstice = [
@@ -49,14 +49,42 @@ function B2bZaslon() {
 function HeroBannerji({ bannerji = [], h1 = true }) {
   const [i, setI] = useState(0);
   const [pavza, setPavza] = useState(false);
+  const [tekst3d, setTekst3d] = useState(-1); // indeks 3D bannerja, ki že kaže besedilo
   const n = bannerji.length;
+  const je3d = bannerji[i]?.tip === "3d";
+  const pavzaRef = useRef(false);
+  const okvirRef = useRef(null);
+  // 3D iframe se naloži šele v brskalniku (po hidraciji), da animacija ne steče dvakrat.
+  useEffect(() => {
+    if (je3d && okvirRef.current && !okvirRef.current.src) okvirRef.current.src = bannerji[i].okvir;
+  }, [i, je3d, bannerji]);
+  useEffect(() => {
+    pavzaRef.current = pavza;
+  }, [pavza]);
+
+  // 3D banner sporoča iz iframa: "tekst" (stavba je sestavljena) in "konec" (animacija je končana).
+  useEffect(() => {
+    if (!je3d) return;
+    const naSporocilo = (e) => {
+      if (e.origin !== window.location.origin || !e.data?.as3d) return;
+      if (e.data.as3d === "tekst") setTekst3d(i);
+      if (e.data.as3d === "konec" && !pavzaRef.current) setI((x) => (x + 1) % n);
+    };
+    window.addEventListener("message", naSporocilo);
+    const rezerva = setTimeout(() => setTekst3d(i), 16000); // če 3D ne steče (npr. brez WebGL)
+    return () => {
+      window.removeEventListener("message", naSporocilo);
+      clearTimeout(rezerva);
+      setTekst3d(-1); // ob vrnitvi na 3D banner animacija steče znova, besedilo pride spet na koncu
+    };
+  }, [i, je3d, n]);
 
   useEffect(() => {
     if (n < 2 || pavza) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), CAS);
+    const t = setTimeout(() => setI((x) => (x + 1) % n), bannerji[i]?.cas ?? CAS); // 3D: rezervni čas, sicer zamenja ob sporočilu "konec"
     return () => clearTimeout(t);
-  }, [i, n, pavza]);
+  }, [i, n, pavza, bannerji]);
 
   if (!n) return null;
 
@@ -74,7 +102,7 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
         return (
           <section
             key={k}
-            className={`hero hb-sl${b.razred ? " " + b.razred : ""}${b.tip === "video" ? " hero-video" : ""}${b.tip === "program" ? " hb-prog" : ""}${k === i ? " on" : ""}`}
+            className={`hero hb-sl${b.razred ? " " + b.razred : ""}${b.tip === "video" || b.tip === "3d" ? " hero-video" : ""}${b.tip === "3d" ? " hb-3d" + (k === i && tekst3d === i ? " hb-3d-tekst" : "") : ""}${b.tip === "program" ? " hb-prog" : ""}${k === i ? " on" : ""}`}
             aria-hidden={k === i ? undefined : "true"}
             inert={k === i ? undefined : true}
           >
@@ -83,6 +111,9 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
                 <VideoOzadje src={b.video} poster={b.poster} />
                 <div className="vid-tema" aria-hidden="true" />
               </>
+            )}
+            {b.tip === "3d" && k === i && (
+              <iframe ref={okvirRef} className="hb-3d-okvir" title="" aria-hidden="true" tabIndex={-1} />
             )}
             <div className="w">
               <div>

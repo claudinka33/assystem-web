@@ -68,10 +68,25 @@ async function Domov() {
     <>
       {/* Glavni naslov strani za Google in AI (bannerji imajo h2) */}
       <h1 className="sr-only">AS system — slovenski proizvajalec pritrdilne tehnike ASfix in vijačnega blaga ASco</h1>
-      {/* ---------- Glava: trije bannerji, menjava na 5 s ---------- */}
+      {/* ---------- Glava: bannerji (3D banner 28 s, ostali 5 s) ---------- */}
       <HeroBannerji
         h1={false}
         bannerji={[
+          {
+            tip: "3d",
+            okvir: "/hero3d/index.html",
+            cas: 60000, // rezerva; menja se ob koncu 3D animacije (sporočilo iz iframa)
+            oznaka: "Za gradbince in izvajalce",
+            naslov: "Pritrjujemo, kar gradite.",
+            besedilo:
+              "Jeklena sidra, kemična masa, vijaki za beton in vse za pritrjevanje v vsaki fazi gradnje. Od temeljev do strehe.",
+            gumbi: [
+              { naziv: "Izdelki za gradbišče", pot: "/program/pritrdila-za-beton", slog: "bel" },
+              { naziv: "B2B cene za izvajalce", pot: "/b2b/registracija", slog: "obroba" },
+              { naziv: "Kako vgraditi TXH7", pot: "/videi/asfix-txh7.mp4", slog: "video" },
+            ],
+            opomba: "Šmarje pri Jelšah · Bistrica ob Sotli",
+          },
           {
             tip: "video",
             video: "/videi/proizvodnja-hero.mp4",
