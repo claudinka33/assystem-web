@@ -19,11 +19,16 @@ export default async function ClankiDomov() {
             Vsi članki →
           </Link>
         </div>
-        <div className="vrata">
+        <div className="vrata clanki-dom">
           {clanki.map((n) => (
             <BlogKartica key={n.slug} n={n} />
           ))}
         </div>
+        {clanki.length > 2 && (
+          <Link className="b b-r clanki-vec" href="/aktualno">
+            Preveri več →
+          </Link>
+        )}
       </div>
     </section>
   );
