@@ -46,6 +46,9 @@ h1{font:800 clamp(34px,4.6vw,64px)/1.05 Poppins,sans-serif;margin:0 0 18px;text-
 <script src="struct.js"></script>
 <script>
 
+// brez WebGL: takoj pokaži besedilo na strani in po 8 s pojdi na naslednji banner
+(()=>{let ok=false;try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  if(!ok&&parent!==window){parent.postMessage({as3d:'tekst'},location.origin);setTimeout(()=>parent.postMessage({as3d:'konec'},location.origin),8000)}})();
 {
 const T=THREE,cv=document.getElementById('c');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
