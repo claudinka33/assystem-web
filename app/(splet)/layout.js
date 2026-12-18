@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Merjenje from "@/components/Merjenje";
 import Sledenje from "@/components/Sledenje";
 import PopupB2B from "@/components/PopupB2B";
+import ObvestiloVrh from "@/components/ObvestiloVrh";
 import { pridobiKategorije, skriteZnamke } from "@/lib/podatki";
 import { jezik } from "@/lib/i18n/streznik";
 import { prevediDrevo } from "@/lib/i18n/drevo";
@@ -51,6 +52,7 @@ export default async function SpletLayout({ children }) {
   return (
     <JezikProvider jezik={j} slovar={slovar}>
       <JsonLd podatki={podatkiPodjetja(ZNAMKE.filter((z) => !skrite.includes(z)))} />
+      {j === "sl" ? <ObvestiloVrh /> : await prevediDrevo(<ObvestiloVrh />, j)}
       {j === "sl" ? glava : await prevediDrevo(glava, j)}
       <main>{children}</main>
       {j === "sl" ? noga : await prevediDrevo(noga, j)}

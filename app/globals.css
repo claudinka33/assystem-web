@@ -4539,3 +4539,24 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
 .g-vk > button, .vk > button { white-space: normal !important; line-height: 1.1; height: auto !important; min-height: 28px; padding-top: 3px; padding-bottom: 3px; overflow-wrap: normal; }
 @media (max-width: 1024px)  { .g-vk > button { min-height: 32px; } }
 .bl-tuj-info { margin: 0 0 12px; padding: 10px 12px; background: #f4f6f8; border-left: 3px solid var(--color-red); font-size: 13.5px; }
+
+/* banner: izdelek naše znamke (TXH7) */
+.hb-logo { display: block; height: 46px; margin-bottom: 18px; }
+.hb-znacke { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; list-style: none; padding: 0; }
+.hb-znacke li { font-size: 12px; font-weight: 700; letter-spacing: .4px; padding: 6px 11px; border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; }
+.hb-znacke li:first-child { background: var(--color-red); border-color: var(--color-red); }
+.hero.hb-izdelek .hero-im { max-width: 470px; filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.45)); }
+@media (max-width: 760px) {
+  .hb-logo { height: 32px; margin-bottom: 10px; }
+  .hb-znacke { margin-top: 10px; gap: 6px; }
+  .hb-znacke li { font-size: 11px; padding: 4px 8px; }
+  .hero.hb-izdelek .hero-im { max-width: 260px; justify-self: center; }
+}
+
+/* obvestilo na vrhu vseh strani */
+.obv-vrh { background: var(--color-red); color: #fff; font-size: 14px; line-height: 1.45; }
+.obv-vrh .w { display: flex; align-items: center; gap: 12px; padding-top: 9px; padding-bottom: 9px; flex-wrap: wrap; }
+.obv-vrh b { background: #fff; color: var(--color-red); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 8px; }
+.obv-vrh span { flex: 1 1 400px; }
+.obv-vrh a { color: #fff; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+@media (max-width: 760px) { .obv-vrh { font-size: 12.5px; } .obv-vrh .w { gap: 6px 10px; padding-top: 7px; padding-bottom: 7px; } }
