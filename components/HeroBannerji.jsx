@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import VideoOzadje from "@/components/VideoOzadje";
@@ -52,11 +53,23 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
   const [tekst3d, setTekst3d] = useState(-1); // indeks 3D bannerja, ki že kaže besedilo
   const n = bannerji.length;
   const je3d = bannerji[i]?.tip === "3d";
+  // 3D iframe: ob prvem obisku ga zažene skripta takoj, ko je HTML na svojem mestu (ne čaka hidracije;
+  // pretočni HTML ga najprej postavi v skrit del strani in nato premakne — premik bi iframe naložil znova),
+  // ob vrnitvi na banner pa ta učinek. src ni v propsih, da ga React nikoli ne nastavi dvakrat.
   const okvirRef = useRef(null);
-  // 3D iframe se naloži šele v brskalniku (po hidraciji), da animacija ne steče dvakrat.
   useEffect(() => {
-    if (je3d && okvirRef.current && !okvirRef.current.src) okvirRef.current.src = bannerji[i].okvir;
-  }, [i, je3d, bannerji]);
+    const f = okvirRef.current;
+    if (je3d && f && !f.getAttribute("src")) f.setAttribute("src", f.dataset.src);
+  }, [i, je3d]);
+
+  // 3D banner: knjižnice in model začnejo nalagati takoj z začetkom strani
+  const okvir3d = bannerji.find((b) => b.tip === "3d")?.okvir;
+  if (okvir3d) {
+    const mapa = okvir3d.replace(/[^/]*$/, "");
+    preload(mapa + "three.min.js", { as: "script" });
+    preload(mapa + "GLTFLoader.js", { as: "script" });
+    preload(mapa + "txh7.glb", { as: "fetch", crossOrigin: "anonymous" });
+  }
 
   // 3D banner sporoča iz iframa: "tekst" (stavba je sestavljena) in "konec" (animacija je končana).
   useEffect(() => {
@@ -109,7 +122,15 @@ function HeroBannerji({ bannerji = [], h1 = true }) {
               </>
             )}
             {b.tip === "3d" && k === i && (
-              <iframe ref={okvirRef} className="hb-3d-okvir" title="" aria-hidden="true" tabIndex={-1} />
+              <>
+                <iframe ref={okvirRef} data-src={b.okvir} className="hb-3d-okvir" title="" aria-hidden="true" tabIndex={-1} suppressHydrationWarning />
+                <script
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      "(function(){var f=document.currentScript&&document.currentScript.previousElementSibling;if(!f)return;(function z(){if(f.getAttribute('src'))return;if(f.isConnected&&!f.closest('[hidden]'))f.setAttribute('src',f.getAttribute('data-src'));else setTimeout(z,30)})()})()",
+                  }}
+                />
+              </>
             )}
             <div className="w">
               <div>
