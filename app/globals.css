@@ -4576,3 +4576,32 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
 /* 3D banner: gumb za video in besedilo morata biti berljiva tudi čez svetlo sceno */
 .hero.hb-3d .b-video { background: rgba(27, 30, 33, 0.82); padding: 8px 18px 8px 8px; }
 .hero.hb-3d .w > div > p, .hero.hb-3d .hb-naslov { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+
+/* ---------- Božično voščilo (pop-up in stran /voscilo) ---------- */
+.voscilo-zavesa { position: fixed; inset: 0; z-index: 210; background: rgba(15, 16, 18, .72); display: grid; place-items: center; padding: 14px; animation: popb2b-in .3s ease; }
+.voscilo { position: relative; width: 100%; max-width: 760px; background: #2b2e34 url("/vzorec-antracit.png") center / 420px repeat; color: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); animation: popb2b-gor .35s ease; }
+.voscilo-x { position: absolute; top: 8px; right: 10px; z-index: 3; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.voscilo-x:hover { background: rgba(0, 0, 0, .7); }
+.voscilo-video { position: relative; aspect-ratio: 16 / 9; background: #111; }
+.voscilo-video video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.voscilo-zvok { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: inline-flex; gap: 8px; align-items: center; border: 0; border-radius: 30px; padding: 10px 18px; background: var(--color-red); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); animation: voscilo-utrip 1.6s ease-in-out infinite; white-space: nowrap; }
+@keyframes voscilo-utrip { 50% { transform: translateX(-50%) scale(1.06); } }
+.voscilo-tekst { padding: 18px 26px 22px; }
+.voscilo-nad { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; color: #ff5a6e; font-weight: 700; margin: 0 0 4px; }
+.voscilo h2 { font-size: 26px; line-height: 1.15; margin: 0 0 8px; color: #fff; font-weight: 800; text-transform: uppercase; }
+.voscilo h2 span, .voscilo-stran h1 span { color: #ff3b52; }
+.voscilo-tekst p { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: #d9dbe0; }
+.voscilo-ekipa { font-weight: 700; color: #fff !important; }
+@media (max-width: 640px) {
+  .voscilo-tekst { padding: 14px 16px 16px; }
+  .voscilo h2 { font-size: 20px; }
+  .voscilo-zvok { font-size: 13px; padding: 8px 14px; bottom: 10px; }
+}
+.voscilo-stran { background: #2b2e34 url("/vzorec-antracit.png") center / 420px repeat; color: #fff; padding: 36px 0 56px; }
+.voscilo-stran h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; margin: 0 0 18px; font-weight: 800; text-transform: uppercase; color: #fff; }
+.voscilo-stran-video { max-width: 960px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #111; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.voscilo-stran-video video { display: block; width: 100%; height: 100%; }
+.voscilo-stran-tekst { max-width: 760px; margin-top: 24px; }
+.voscilo-stran-tekst p { color: #d9dbe0; font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
+.voscilo-stran-tekst b { color: #fff; }
+.voscilo-stran-info { border-left: 3px solid var(--color-red); background: rgba(0, 0, 0, .25); padding: 12px 16px; font-size: 14px !important; }

@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Merjenje from "@/components/Merjenje";
 import Sledenje from "@/components/Sledenje";
 import PopupB2B from "@/components/PopupB2B";
+import PopupVoscilo from "@/components/PopupVoscilo";
 import ObvestiloVrh from "@/components/ObvestiloVrh";
 import { pridobiKategorije, skriteZnamke } from "@/lib/podatki";
 import { jezik } from "@/lib/i18n/streznik";
@@ -59,6 +60,7 @@ export default async function SpletLayout({ children }) {
       <Merjenje />
       <Sledenje />
       <PopupB2B n={popup} />
+      <PopupVoscilo />
       <PredlogJezika jezik={j} />
     </JezikProvider>
   );
