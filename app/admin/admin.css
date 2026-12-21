@@ -1265,3 +1265,29 @@ details.adm-obr { padding: 8px 12px; }
 @media (max-width: 1100px) { .bz-vr.bz-izb { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .bz-vr.bz-izb { grid-template-columns: 1fr; } }
 .b2ba-tuj { font-style: normal; margin-left: 8px; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #1d5fa8; background: #e8f0fa; padding: 2px 6px; border-radius: 3px; }
+
+/* ---------- Pop-upi: izbira objavljenega + seznam ---------- */
+.pup-izbira { background: #fff; border: 1px solid #e3e6e9; border-radius: 8px; padding: 14px 16px; margin-bottom: 22px; max-width: 900px; }
+.pup-izbira-glava { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.pup-izbira-glava b { font-size: 15px; }
+.pup-izbira-glava span { font-size: 12.5px; color: #6e7276; }
+.pup-moz { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #e3e6e9; border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+.pup-moz.on { border-color: #c8102e; background: #fff6f7; }
+.pup-moz input { width: auto; margin: 0; }
+.pup-moz-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.pup-moz-tx b { font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pup-moz-tx small { font-size: 12px; color: #6e7276; }
+.pup-zivo { font-style: normal; font-size: 11px; font-weight: 700; color: #1a7f3c; }
+.pup-potekel { font-style: normal; font-size: 11px; font-weight: 700; color: #c8102e; }
+.pup-naslov { font-size: 16px; margin: 6px 0 10px; }
+.pup-seznam { display: grid; gap: 8px; margin-bottom: 26px; justify-items: start; }
+.pup-kartica { width: 100%; background: #fff; border: 1px solid #e3e6e9; border-radius: 8px; overflow: hidden; }
+.pup-kartica.odprta { border-color: #c9cdd1; }
+.pup-kartica-glava { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; }
+.pup-sl { width: 72px; height: 40px; border-radius: 4px; background: #2b2e34; overflow: hidden; display: grid; place-items: center; color: #fff; flex: none; }
+.pup-sl img { width: 100%; height: 100%; object-fit: cover; }
+.pup-kartica-tx { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pup-kartica-tx b { font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.pup-kartica-tx small { font-size: 12px; color: #6e7276; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pup-puscica { font-size: 12px; color: #6e7276; }
+.pup-kartica-telo { border-top: 1px solid #eef0f2; padding: 14px; }

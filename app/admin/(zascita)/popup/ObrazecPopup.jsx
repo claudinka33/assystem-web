@@ -15,9 +15,7 @@ export default function ObrazecPopup({ n }) {
   return (
     <div className="pu-ured">
       <form action={akcija} className="adm-obr" style={{ maxWidth: "none" }}>
-        <label className="pu-vkl">
-          <input type="checkbox" name="vklopljen" checked={v.vklopljen} onChange={sp("vklopljen")} /> Pop-up je vklopljen
-        </label>
+        <input type="hidden" name="vklopljen" value="on" />
         <div className="pu-mreza">
           <div className="adm-polje"><label>Pokaži po (sekund)</label><input name="zakasnitev" type="number" min="0" value={v.zakasnitev} onChange={sp("zakasnitev")} /></div>
           <div className="adm-polje"><label>Po zaprtju ne pokaži (dni)</label><input name="premor" type="number" min="0" value={v.premor} onChange={sp("premor")} /></div>
@@ -58,7 +56,6 @@ export default function ObrazecPopup({ n }) {
             <div className="popb2b-gumb" style={{ textAlign: "center", marginTop: 10 }}>{v.gumb}</div>
           </div>
         </div>
-        {!v.vklopljen && <p style={{ color: "#c8102e", fontWeight: 600 }}>Pop-up je izklopljen — na strani se ne prikaže.</p>}
       </div>
     </div>
   );

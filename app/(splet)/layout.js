@@ -14,6 +14,7 @@ import PredlogJezika from "@/components/PredlogJezika";
 import NIZI_ODJEMALCA from "@/lib/i18n/nizi-odjemalca.json";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { KLJUC_POPUP, razcleniPopup, BESEDILA_POPUP } from "@/lib/popup";
+import { KLJUC_POPUPI, razcleniPopupe, BESEDILA_VIDEO_POPUPA } from "@/lib/popupi";
 import { kljuc } from "@/lib/i18n/skupno";
 import { fetchPodatki } from "@/lib/predpomnilnik";
 import { JsonLd, podatkiPodjetja } from "@/components/StrukturiraniPodatki";
@@ -37,6 +38,27 @@ async function nastavitvePopupa(j) {
   return out;
 }
 
+// Kateri pop-up je objavljen (b2b ali pop-up z videom) in njegove nastavitve, v /en in /de prevedene.
+async function objavljeniPopup(j) {
+  let p;
+  try {
+    const { data } = await supabaseAdmin({ fetch: fetchPodatki }).from("nastavitve").select("vrednost").eq("kljuc", KLJUC_POPUPI).maybeSingle();
+    p = razcleniPopupe(data?.vrednost);
+  } catch {
+    p = razcleniPopupe(null);
+  }
+  const video = p.seznam.find((x) => x.id === p.aktiven) ?? null;
+  if (!video || j === "sl") return { aktiven: p.aktiven, video };
+  const nizi = BESEDILA_VIDEO_POPUPA.map((k) => String(video[k] ?? "").replace(/\*\*/g, "")).filter(Boolean);
+  const sl = await prevedi(j, nizi, { vir: "popup" }).catch(() => ({}));
+  const out = { ...video };
+  for (const k of BESEDILA_VIDEO_POPUPA) {
+    const cist = String(video[k] ?? "").replace(/\*\*/g, "");
+    if (cist) out[k] = sl[kljuc(cist)] ?? video[k];
+  }
+  return { aktiven: p.aktiven, video: out };
+}
+
 export default async function SpletLayout({ children }) {
   // Kategorije za spustni meni »Izdelki« (slika + naziv).
   const { seznam } = await pridobiKategorije();
@@ -47,6 +69,7 @@ export default async function SpletLayout({ children }) {
   const j = await jezik();
   const slovar = j === "sl" ? null : await prevedi(j, NIZI_ODJEMALCA, { vir: "odjemalec" });
   const popup = await nastavitvePopupa(j);
+  const objavljen = await objavljeniPopup(j);
   const glava = <Header kategorije={kategorijeMeni} skrite={skrite} jezik={j} />;
   const noga = <Footer kategorije={kategorijeMeni} jezik={j} />;
 
@@ -59,8 +82,8 @@ export default async function SpletLayout({ children }) {
       {j === "sl" ? noga : await prevediDrevo(noga, j)}
       <Merjenje />
       <Sledenje />
-      <PopupB2B n={popup} />
-      <PopupVoscilo />
+      <PopupB2B n={{ ...popup, vklopljen: objavljen.aktiven === "b2b" }} />
+      {objavljen.video && <PopupVoscilo key={objavljen.video.id} p={objavljen.video} />}
       <PredlogJezika jezik={j} />
     </JezikProvider>
   );

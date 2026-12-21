@@ -4605,3 +4605,5 @@ button.isci-ikona { border: 0; background: none; cursor: pointer; }
 .voscilo-stran-tekst p { color: #d9dbe0; font-size: 16px; line-height: 1.6; margin: 0 0 12px; }
 .voscilo-stran-tekst b { color: #fff; }
 .voscilo-stran-info { border-left: 3px solid var(--color-red); background: rgba(0, 0, 0, .25); padding: 12px 16px; font-size: 14px !important; }
+.voscilo-povezava { display: inline-block; margin-top: 8px; background: var(--color-red); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 4px; text-decoration: none; }
+.voscilo-povezava:hover { filter: brightness(1.08); }
