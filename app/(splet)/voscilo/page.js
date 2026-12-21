@@ -1,4 +1,5 @@
 import Link from "next/link";
+import VideoZvok from "@/components/VideoZvok";
 import { prevedenaStran, prevediMetadata } from "@/lib/i18n/streznik";
 
 const metadataSl = {
@@ -17,7 +18,7 @@ function Voscilo() {
           Vesel božič in srečno <span>2027</span>
         </h1>
         <div className="voscilo-stran-video">
-          <video src="/voscilo/zborcek-2026.mp4" poster="/voscilo/zborcek-2026-poster.jpg" controls autoPlay playsInline preload="auto" />
+          <VideoZvok src="/voscilo/zborcek-2026.mp4" poster="/voscilo/zborcek-2026-poster.jpg" gumb="Prisluhnite našemu zborčku" />
         </div>
         <div className="voscilo-stran-tekst">
           <p>Spoštovani,</p>
