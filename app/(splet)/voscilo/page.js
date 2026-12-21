@@ -21,19 +21,22 @@ function Voscilo() {
           <VideoZvok src="/voscilo/zborcek-2026.mp4" poster="/voscilo/zborcek-2026-poster.jpg" gumb="Prisluhnite našemu zborčku" />
         </div>
         <div className="voscilo-stran-tekst">
+          <p className="voscilo-verz">
+            Naj snežinke tiho padajo z neba,
+            <br />
+            naj toplina zbere vse, ki so doma.
+            <br />
+            Kar ste gradili, naj trdno stoji –
+            <br />
+            kot sidro v betonu vse prihodnje dni.
+          </p>
           <p>Spoštovani,</p>
           <p>
-            letos smo za vas zapeli kar sami – naši vijaki, sidra in zidni vložki. Za nami je leto velikih korakov: prenovili smo spletno
-            stran in odprli B2B portal, z nakupom nemškega podjetja ASC &amp; CAWI pa krepimo lastno proizvodnjo vijakov. Vse to je
-            mogoče, ker ste z nami vi.
-          </p>
-          <p>
-            Hvala za zaupanje in dobro sodelovanje v letu 2026. Želimo vam mirne, tople praznike ter zdravo, uspešno in{" "}
+            hvala za zaupanje in dobro sodelovanje v letu 2026. Želimo vam mirne, tople praznike ter zdravo, uspešno in{" "}
             <b>trdno pritrjeno leto 2027</b>.
           </p>
           <p className="voscilo-stran-info">
-            <b>Delamo do 17. 12., 18. 12. začnemo z inventuro. Se vidimo 4. 1. 2027.</b> Povpraševanje lahko med prazniki oddate prek
-            spletne strani, odgovorimo po 4. 1. 2027.
+            <b>Se vidimo v ponedeljek, 4. 1. 2027.</b>
           </p>
           <p className="voscilo-ekipa">Lepe praznike, ekipa AS system</p>
           <Link href="/" className="b b-r">
