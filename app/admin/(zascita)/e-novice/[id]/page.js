@@ -13,7 +13,8 @@ export const maxDuration = 300;
 async function segmentiIzResenda() {
   const kljuc = process.env.RESEND_API_KEY;
   if (!kljuc) return { napaka: "RESEND_API_KEY ni nastavljen.", segmenti: [] };
-  const s = await new Resend(kljuc).segments.list().catch((e) => ({ error: e }));
+  // limit 100: brez njega Resend vrne samo prvih 20 panog in novejše manjkajo
+  const s = await new Resend(kljuc).segments.list({ limit: 100 }).catch((e) => ({ error: e }));
   return { napaka: s.error?.message ?? null, segmenti: s.data?.data ?? [] };
 }
 
