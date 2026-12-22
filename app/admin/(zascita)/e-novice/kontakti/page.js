@@ -5,20 +5,32 @@ import UvozKontaktov from "./UvozKontaktov";
 import SeznamKontaktov from "./SeznamKontaktov";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+const pocakaj = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function podatki() {
+  let r, panoge;
   try {
-    const r = resendOdjemalec();
-    const panoge = await vsePanoge(r);
+    r = resendOdjemalec();
+    panoge = await vsePanoge(r);
+  } catch (e) {
+    return { napaka: e.message, panoge: [], kontakti: [] };
+  }
+  const seznamPanog = panoge.map((p) => ({ id: p.id, ime: p.name }));
+  // Seznam kontaktov in članstva v panogah: Resend dovoli ~10 zahtev/s, zato počasi.
+  // Če ne uspe, je obrazec za uvoz in panoge vseeno na voljo.
+  try {
+    await pocakaj(150);
     const kontakti = await vsiKontakti(r);
-    // kdo je v kateri panogi
     const clani = {};
     for (const p of panoge) {
+      await pocakaj(150);
       const vPanogi = await vsiKontakti(r, p.id);
       for (const k of vPanogi) (clani[k.email] ??= []).push(p.id);
     }
     return {
-      panoge: panoge.map((p) => ({ id: p.id, ime: p.name })),
+      panoge: seznamPanog,
       kontakti: kontakti.map((k) => ({
         email: k.email,
         ime: [k.first_name, k.last_name].filter(Boolean).join(" "),
@@ -28,7 +40,7 @@ async function podatki() {
       })),
     };
   } catch (e) {
-    return { napaka: e.message, panoge: [], kontakti: [] };
+    return { napaka: `Seznama kontaktov ni bilo mogoče naložiti (${e.message}). Uvoz in panoge delujejo — osvežite stran čez nekaj sekund.`, panoge: seznamPanog, kontakti: [] };
   }
 }
 
